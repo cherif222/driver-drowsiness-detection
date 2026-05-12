@@ -32,3 +32,16 @@ arduino/drawness_alert/build/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Report and documents (not for GitHub)
+Ostim Technical University Graduation Project Report Template/
+*.docx
+*.pptx
+*.pdf
+Dockerfile
+docker-compose.yml
+.dockerignore
+DOCKER_README.md
+DRAWNESS_PROJECT_SUMMARY.md
+advisor_photo.jpg
+*.wav
