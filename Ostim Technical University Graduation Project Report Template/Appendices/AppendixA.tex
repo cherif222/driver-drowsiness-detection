@@ -1,0 +1,108 @@
+\clearpage
+\section*{Appendix A: Source Code Summary}
+\addcontentsline{toc}{section}{Appendix A: Source Code Summary}
+\label{sec:appendixa}
+
+The complete source code is contained in a single Python file: \texttt{drowsiness\_detection\_main.py} (1,141 lines). The table below summarizes all classes and functions with their line numbers.
+
+\begin{table}[h]
+\centering
+\caption{Source Code Structure}
+\label{tab:sourcecode}
+\begin{tabular}{|l|l|p{7cm}|}
+\hline
+\textbf{Class / Function} & \textbf{Lines} & \textbf{Description} \\
+\hline
+FaceDetector & 175--231 & MediaPipe FaceMesh wrapper. Landmark extraction and visualization. \\
+DrowsinessDetector & 237--378 & EAR, MAR, head pose, blink rate, escalation. Core detection logic. \\
+Calibrator & 384--420 & 10-second startup calibration. Progress bar overlay. \\
+Camera & 426--468 & Webcam management. Brightness measurement. CLAHE enhancement. \\
+HardwareInterface & 474--514 & Arduino serial communication. Signal spam prevention. \\
+SIM800L & 520--570 & GSM module management. AT command SMS transmission. \\
+Logger & 576--615 & CSV logging. In-memory record keeping for PDF report. \\
+generate\_report() & 621--758 & ReportLab PDF generation. Matplotlib EAR graph. Drowsiness assessment. \\
+GUI & 764--930 & HUD overlay rendering. Live EAR graph. Keyboard input handling. \\
+init\_sound() / play\_alarm() / stop\_alarm() & 936--958 & Pygame audio management functions. \\
+main() & 964--1141 & Entry point. Calibration phase. Main detection loop. Shutdown. \\
+\hline
+\end{tabular}
+\end{table}
+
+\clearpage
+\section*{Appendix B: Sprint Backlog}
+\addcontentsline{toc}{section}{Appendix B: Sprint Backlog}
+\label{sec:appendixb}
+
+\begin{table}[h]
+\centering
+\caption{Sprint Backlog Summary}
+\label{tab:sprintbacklog}
+\begin{tabular}{|c|l|p{5cm}|l|l|}
+\hline
+\textbf{Sprint} & \textbf{Item} & \textbf{Task} & \textbf{Owner} & \textbf{Status} \\
+\hline
+1 & Setup & GitHub repo, Python environment, MediaPipe and OpenCV install & Abdullah & Done \\
+1 & Requirements & Define 17 FRs, 9 NFRs, system specs, stakeholders & Team & Done \\
+2 & Detection & FaceDetector class with MediaPipe FaceMesh 468 landmarks & Hamid & Done \\
+2 & Detection & EAR calculation and frame counter logic & Hamid & Done \\
+3 & Detection & MAR yawn detection and head pose estimation & Hamid & Done \\
+3 & Calibration & 10-second calibration phase with progress bar overlay & Abdullah & Done \\
+3 & Escalation & Three-level alert escalation with timing logic & Abdullah & Done \\
+3 & Night Mode & CLAHE brightness detection and frame enhancement & Abdullah & Done \\
+4 & Hardware & Arduino buzzer circuit design, wiring, firmware upload & Amer & Done \\
+4 & Hardware & HardwareInterface class with PySerial, spam prevention & Cherifna & Done \\
+4 & SMS & SIM800L wiring with LM2596, AT command SMS implementation & Cherifna / Amer & Done \\
+4 & Logging & Logger class and generate\_report() PDF function & Mohamedou & Done \\
+5 & Testing & Execute all 13 test cases, record results, measure metrics & Mohamedou / Team & Done \\
+6 & Report & Write complete project report sections 1--12 & Abdullah & Done \\
+6 & Demo & Prepare demo scenario, test on Raspberry Pi & Team & Done \\
+\hline
+\end{tabular}
+\end{table}
+
+\clearpage
+\section*{Appendix C: User Guide}
+\addcontentsline{toc}{section}{Appendix C: User Guide}
+\label{sec:appendixc}
+
+\subsection*{Quick Start}
+\begin{enumerate}
+    \item Install dependencies: \texttt{pip install opencv-python mediapipe==0.10.9 numpy pygame pyserial reportlab matplotlib}
+    \item Place \texttt{alarm.wav} in the \texttt{assets/} folder next to the script.
+    \item Connect Arduino UNO via USB. Set \texttt{ARDUINO\_PORT} in config to match your system port.
+    \item Run: \texttt{python3 drowsiness\_detection\_main.py}
+\end{enumerate}
+
+\subsection*{Calibration Phase}
+When the system starts, a calibration screen appears for 10 seconds. Look directly at the camera with your eyes fully open. The system measures your personal EAR baseline and sets a driver-specific detection threshold. Press Q to skip calibration and use the default threshold.
+
+\subsection*{Runtime Controls}
+\begin{table}[h]
+\centering
+\caption{Keyboard Controls}
+\label{tab:controls}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Key} & \textbf{Action} \\
+\hline
+Q & Quit the system and generate PDF session report \\
+D & Toggle detection ON / OFF \\
+A & Toggle alarm ON / OFF \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection*{Output Files}
+After each session the following files are saved automatically:
+\begin{itemize}
+    \item \texttt{data/logs.csv} --- per-frame detection log with all metrics
+    \item \texttt{data/session\_report.pdf} --- PDF session report with statistics and EAR graph
+    \item \texttt{data/ear\_graph.png} --- EAR graph image embedded in the PDF
+\end{itemize}
+
+\subsection*{Hardware Port Configuration}
+\begin{itemize}
+    \item \textbf{Windows:} Set \texttt{ARDUINO\_PORT = "COM3"} (check Device Manager for exact port)
+    \item \textbf{Linux / Raspberry Pi:} Set \texttt{ARDUINO\_PORT = "/dev/ttyUSB0"} or \texttt{"/dev/ttyACM0"}
+    \item \textbf{To run without Arduino:} Set \texttt{HARDWARE\_ENABLED = False}
+\end{itemize}

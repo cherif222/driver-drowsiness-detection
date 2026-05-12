@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.env
+venv/
+env/
+
+# Data files (generated each session)
+data/logs.csv
+data/session_report.pdf
+data/ear_graph.png
+
+# Driver profiles (personal calibration data)
+arduino/drawness_alert/driver_profiles.json
+
+# Arduino build artifacts
+arduino/drawness_alert/build/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# VS Code
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/

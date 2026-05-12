@@ -1,0 +1,63 @@
+\clearpage
+\section{Results and Discussion}
+\label{sec:results}
+
+The Driver Drowsiness Detection System successfully achieved its primary objective: detecting driver drowsiness in real time and triggering timely, escalating alerts. Under controlled conditions, the system achieved a detection accuracy of 91.7\%, a false positive rate of 6.3\%, and an average alarm latency of 1.3 seconds, all meeting or exceeding the targets defined in the non-functional requirements.
+
+The Eye Aspect Ratio metric proved to be a reliable and computationally efficient core indicator of eye closure. Its key advantage is that it is a mathematically simple formula operating entirely on geometric landmark positions, requiring no training data or GPU inference. The personal calibration phase was a significant improvement over a static threshold, reducing false positives caused by natural variation in eye shape and size between drivers. In testing, calibrated thresholds ranged from 0.15 to 0.21 depending on the subject, demonstrating that a one-size-fits-all approach would have performed poorly for at least some users.
+
+The addition of yawn detection through MAR and head droop detection through geometric pose estimation provided meaningful secondary fatigue signals. The multi-signal confidence system correctly elevated the alert level when two or more fatigue indicators were active simultaneously, giving earlier and more useful feedback than EAR alone could provide.
+
+The three-level escalating alert system proved to be the right design choice. A single loud alarm the moment drowsiness is detected would be disruptive and could startle a driver who merely blinked slowly. The graduated approach, starting with a silent visual banner, then progressing to audio and physical buzzer, then to a dual-layer remote notification at level 3, scales the intensity of the response to the seriousness of the situation. Fleet operators benefit from the level 3 alert, which reaches a remote dispatcher without requiring any action from the drowsy driver.
+
+The dual-layer remote notification architecture implemented during Sprint 4 was a key engineering decision. The SIM7020E NB-IoT module serves as the primary alert channel, transmitting over the cellular NB-IoT network. A secondary channel using the Telegram Bot API was implemented as a contingency to address potential signal attenuation of the NB-IoT module when operating inside concrete buildings or areas with poor cellular coverage. By integrating this dual-layer system, the device maintains its notification capability even when the primary channel is unavailable. The voltage level shifter resolving the 5V Arduino Mega 2560 to 3.3V Raspberry Pi GPIO signal incompatibility was the most technically demanding hardware challenge and was resolved through iterative circuit testing.
+
+Two test scenarios failed to meet the 85\% accuracy target: low-light conditions and extreme head angles. Both are recognized limitations of the MediaPipe FaceMesh model under conditions outside its optimal operating range. In very dark environments, even CLAHE enhancement cannot fully compensate for insufficient ambient light. At head angles beyond 45 degrees, occlusion of eye landmarks makes the EAR calculation unreliable. These failures are not unexpected given the constraints of a pure camera-based approach without dedicated hardware lighting or a depth sensor.
+
+\clearpage
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+\subsection{Conclusion}
+
+This project successfully designed, implemented, and evaluated a real-time Driver Drowsiness Detection System using computer vision, multi-signal facial analysis, and embedded hardware integration. The system monitors a driver's eyes, mouth, head position, and blink rate through a camera feed and triggers a graduated series of alerts when sustained fatigue is detected: a visual warning, an audio alarm with physical Arduino Mega 2560-driven buzzer, and a dual-layer remote notification using the SIM7020E NB-IoT module as the primary channel and the Telegram Bot API as a secondary contingency channel over Wi-Fi.
+
+The system was developed following the Scrum agile methodology over six sprints by a six-member team, producing iterative working increments from a basic EAR detection script to a fully integrated embedded prototype with personal calibration, multi-cue detection, escalating alerts, CSV logging, and automatic PDF session reporting. All 17 functional requirements were implemented and verified. The system achieved a detection accuracy of 91.7\%, a false positive rate of 6.3\%, and an alarm latency of 1.3 seconds under standard operating conditions, all meeting the defined non-functional requirements.
+
+The project demonstrates that a reliable, affordable, and non-intrusive drowsiness detection prototype can be constructed using open-source tools, a standard camera, and low-cost embedded hardware. The addition of personal calibration, multi-cue detection, three-level escalation, and a dual-layer remote notification system (SIM7020E NB-IoT primary, Telegram Bot API secondary) distinguishes this implementation from simpler academic prototypes and brings it meaningfully closer to a real-world deployable product.
+
+\subsubsection*{Innovation Perspective}
+While the core detection techniques such as EAR and MAR are well-established in literature, the innovation of this project lies in its system-level integration and real-world applicability. The combination of multi-signal detection, personal calibration, embedded deployment on Raspberry Pi 4 Model B, hardware-based alert mechanisms via Arduino Mega 2560, and a dual-layer remote notification architecture using the SIM7020E NB-IoT module as primary channel and the Telegram Bot API as a contingency backup creates a complete, low-cost, and deployable solution. This practical integration distinguishes the system from typical academic prototypes and moves it closer to a real-world product.
+
+\subsection{Future Work}
+
+\subsubsection{Detection Improvements}
+\begin{itemize}
+    \item Replace geometric head pose estimation with a deep learning-based 3D head pose model for improved accuracy at extreme angles.
+    \item Add infrared camera support for reliable detection in total darkness.
+    \item Train a custom classifier on the NTHU-DDD or UTA-RLDD benchmark datasets for higher accuracy across diverse real-world conditions.
+    \item Implement PERCLOS (Percentage of Eye Closure) as a clinically validated alternative to the simple EAR frame counter.
+\end{itemize}
+
+\subsubsection{System Integration}
+\begin{itemize}
+    \item Complete the Tkinter GUI integration with Start/Stop buttons and real-time settings panel.
+    \item Develop a companion mobile application that receives notifications from the Raspberry Pi.
+    \item Explore OBD-II port integration to correlate drowsiness events with vehicle speed and steering data.
+    \item Add GPS logging to the session report for fleet management applications.
+\end{itemize}
+
+\subsubsection{Data Access and Remote Monitoring}
+\begin{itemize}
+    \item In real vehicle deployment, the Raspberry Pi operates without a connected display, making direct data access impractical. Future work should address this through automatic cloud synchronization of session logs and PDF reports over the existing WiFi or mobile data connection used by the Telegram integration, transmitting data to a remote fleet management server at the end of each trip.
+    \item Implement automatic local backup of session data to a USB drive inserted into the Raspberry Pi, allowing fleet operators to retrieve logs at the end of each driving shift without requiring network connectivity.
+    \item Develop a lightweight web dashboard accessible over local WiFi when the vehicle returns to the depot, allowing operators to view session reports, EAR graphs, and drowsiness event history directly from a browser without copying files manually.
+\end{itemize}
+
+\subsubsection{Software Enhancements}
+\begin{itemize}
+    \item Implement session comparison dashboards tracking fatigue trends across multiple drives.
+    \item Add configurable alert recipient lists so multiple Telegram chat IDs receive Bot API notifications at level 3.
+    \item Optimize the frame processing pipeline for lower power consumption on Raspberry Pi.
+    \item Add cloud synchronization of session reports for centralized fleet monitoring.
+\end{itemize}

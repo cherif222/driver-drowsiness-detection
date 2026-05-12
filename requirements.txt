@@ -1,0 +1,21 @@
+# ============================================================
+# Drowsiness Detection System — Python Dependencies
+# Generated for Python 3.10
+# ============================================================
+
+# Core vision & detection
+opencv-python==4.10.0.84
+mediapipe==0.10.14
+numpy==1.26.4
+
+# Audio alerts
+pygame==2.6.1
+
+# Serial / Arduino communication (optional — gracefully skipped if no device)
+pyserial==3.5
+
+# Report generation
+reportlab==4.2.5
+
+# Data visualization (EAR graph)
+matplotlib==3.9.4

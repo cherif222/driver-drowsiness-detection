@@ -1,0 +1,293 @@
+\clearpage
+\section{System Architecture and Design}
+\label{sec:architecture}
+
+\subsection{System Architecture}
+
+The system follows a four-layer architecture that separates concerns cleanly across presentation, detection, alarm, and data layers. Figure~\ref{fig:architecture} illustrates this layered design.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{Figures/architecture_diagram.png}
+\caption{System architecture --- four-layer design}
+\label{fig:architecture}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{System Architecture Layers}
+\label{tab:architecture}
+\begin{tabular}{|l|p{4.5cm}|p{6.5cm}|}
+\hline
+\textbf{Layer} & \textbf{Classes} & \textbf{Responsibility} \\
+\hline
+Presentation & GUI & OpenCV HUD overlay, live EAR graph, escalation banners, keyboard input \\
+Detection & Camera, FaceDetector, DrowsinessDetector, Calibrator & Video capture, landmark extraction, EAR/MAR/head pose, escalation logic \\
+Alarm & HardwareInterface, NbIotAlert, TelegramAlert, sound helpers & Arduino Mega 2560 serial buzzer, SIM7020E NB-IoT primary alert, Telegram Bot API secondary alert, audio playback \\
+Data & Logger, generate\_report() & CSV logging, in-memory records, PDF report generation \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Structural Models}
+
+\subsubsection{Class Diagram}
+
+The system is organized into nine primary classes, each with a single well-defined responsibility. Figure~\ref{fig:classdiagram} shows the complete class diagram with attributes, methods, and relationships.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{Figures/class_diagram.png}
+\caption{Class diagram --- Driver Drowsiness Detection System}
+\label{fig:classdiagram}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Class Responsibilities}
+\label{tab:classes}
+\begin{tabular}{|l|p{5cm}|p{5.5cm}|}
+\hline
+\textbf{Class} & \textbf{Key Methods} & \textbf{Responsibility} \\
+\hline
+FaceDetector & process\_frame(), get\_eye\_landmarks(), get\_mouth\_landmarks(), get\_head\_pose\_points() & Wraps MediaPipe FaceMesh. Converts landmarks to pixel coordinates. \\
+DrowsinessDetector & update(), set\_threshold(), reset() & Core detection logic. EAR, MAR, head pose, escalation. \\
+Calibrator & start(), update(), finish(), draw\_overlay() & 10-second startup calibration. Returns personal EAR baseline. \\
+Camera & start(), get\_frame(), enhance\_for\_dark() & Webcam management. CLAHE enhancement in dark conditions. \\
+HardwareInterface & connect(), send\_alert(), disconnect() & Arduino Mega 2560 serial communication. Buzzer control. \\
+NbIotAlert & connect(), send(), disconnect() & SIM7020E NB-IoT primary remote notification at escalation level 3. \\
+TelegramAlert & send(), reset(), disconnect() & Telegram Bot API secondary alert at level 3. Contingency when NB-IoT signal unavailable. \\
+Logger & start(), log(), stop() & CSV logging and in-memory record keeping. \\
+GUI & start(), render(), \_draw\_ear\_graph() & HUD rendering, live EAR graph, keyboard input. \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Inheritance (Generalization)}
+
+The alert output subsystem uses a generalization hierarchy. An abstract base class \textit{AlarmBase} defines a common interface with trigger() and stop() methods. Two concrete subclasses implement this interface: \textit{AudioAlarm} implements trigger() using Pygame to loop the alarm WAV file, and \textit{HardwareAlarm} implements trigger() by writing the activation signal to the Arduino Mega 2560 serial port via PySerial. This design allows adding new alert types without modifying existing code.
+
+\subsubsection{Aggregation and Composition}
+
+The main application composes all eight primary objects, created at startup and destroyed during shutdown. HardwareInterface aggregates its PySerial connection object and TelegramAlert aggregates its configuration parameters (bot token and chat ID). Both can operate independently of each other, enabling software-only operation when hardware is absent. Logger aggregates its file handle and csv.DictWriter, existing only during an active logging session.
+
+\subsection{Behavioral Models}
+
+\subsubsection{State Diagram}
+
+The system transitions through eight distinct operational states as shown in Figure~\ref{fig:statediagram}. Each state transition is guarded by a specific condition related to EAR values, elapsed drowsiness duration, or user keyboard input.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\textwidth]{Figures/state_diagram.png}
+\caption{State diagram --- system states and transitions}
+\label{fig:statediagram}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{System States}
+\label{tab:states}
+\begin{tabular}{|l|p{5cm}|p{5.5cm}|}
+\hline
+\textbf{State} & \textbf{Entry Condition} & \textbf{Exit Condition} \\
+\hline
+IDLE & System launched & Camera successfully opened \\
+CALIBRATING & Camera started & 10 seconds elapsed or Q pressed \\
+MONITORING & Calibration complete & EAR below threshold for 15 frames \\
+DROWSY Level 1 & Drowsy state confirmed & EAR recovers or 2 seconds elapsed \\
+ALARM ACTIVE Level 2 & 2 seconds continuous drowsiness & EAR recovers or 5 seconds elapsed \\
+CRITICAL Level 3 & 5 seconds continuous drowsiness & EAR recovers or Q pressed \\
+RECOVERING & EAR rises above threshold & Counter resets, returns to MONITORING \\
+SHUTDOWN & Q pressed from any state & PDF report generated, resources released \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Event-Driven Model}
+
+The system is fundamentally event-driven. Key events include: frame captured (triggers detection pipeline), EAR below threshold (increments counter), counter reaches 15 (sets DROWSY state), drowsy duration reaches 2 seconds (activates level 2 alarm and buzzer), drowsy duration reaches 5 seconds (activates level 3 and sends Telegram notification), EAR rises above threshold (resets counter and deactivates alarm), Q key pressed (triggers shutdown sequence).
+
+\clearpage
+\section{System Implementation}
+\label{sec:implementation}
+
+\subsection{Development Environment}
+\begin{table}[H]
+\centering
+\caption{Development Environment}
+\label{tab:devenv}
+\begin{tabular}{|l|p{9cm}|}
+\hline
+\textbf{Component} & \textbf{Specification} \\
+\hline
+Primary OS & Windows 10/11 (development and testing) \\
+Target Platform & Raspberry Pi OS Bullseye 64-bit \\
+Python Version & 3.9.x \\
+IDE & Visual Studio Code with Python extension \\
+Arduino IDE & Version 2.x \\
+Version Control & Git / GitHub \\
+Camera & Konftel Cam10 Business Webcam (USB, 640$\times$480 at 30 FPS) \\
+Hardware & Raspberry Pi 4 Model B (4GB), Arduino Mega 2560, Active Buzzer, Voltage Level Shifter, SIM7020E NB-IoT Module, 3.5-inch RPi LCD Touchscreen \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{System Components}
+
+The software is contained in a single Python file: \texttt{drowsiness\_detection\_1.py}. Supporting files include \texttt{alarm.wav} (audio alarm), \texttt{data/logs.csv} (per-frame detection log), \texttt{data/session\_report.pdf} (auto-generated on exit), and \texttt{drawness\_alert.ino} (uploaded to Arduino Mega 2560 before deployment).
+
+Hardware components include the Raspberry Pi 4 Model B (main computing unit), Konftel Cam10 Business Webcam (USB-connected at 640$\times$480), Arduino Mega 2560 with CH340 USB chip (controls buzzer via serial commands), Active Buzzer Module on digital pin 9, Voltage Level Shifter (bridges 5V Arduino Mega logic to 3.3V Raspberry Pi GPIO safely), SIM7020E NB-IoT Module (primary remote notification channel via cellular network), 3.5-inch RPi LCD Touchscreen (displays live HUD), and a WiFi or mobile data connection on the Raspberry Pi for the secondary Telegram Bot API notification channel.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{Figures/system_assembled.jpg}
+\caption{Assembled hardware prototype --- Raspberry Pi 4, Arduino Mega 2560, Konftel Cam10, SIM7020E, buzzer, and 3.5-inch LCD}
+\label{fig:system_assembled}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{Figures/system_wiring.jpg}
+\caption{Hardware wiring --- voltage level shifter, buzzer circuit, and serial connections between Raspberry Pi and Arduino Mega 2560}
+\label{fig:system_wiring}
+\end{figure}
+
+\subsection{Code Structure}
+
+Every frame captured from the camera passes through the following 11-step pipeline:
+\begin{enumerate}
+    \item Camera.get\_frame() captures a raw BGR frame at 640$\times$480.
+    \item Camera.get\_brightness() measures mean pixel intensity. If below 80, Camera.enhance\_for\_dark() applies CLAHE in LAB color space.
+    \item FaceDetector.process\_frame() converts to RGB, runs MediaPipe FaceMesh, returns 468 normalized landmarks.
+    \item Landmark coordinates converted from normalized to pixel tuples for eyes, mouth, and head pose points.
+    \item FaceDetector.draw\_landmarks() draws green dots on eye points and yellow dots on mouth points.
+    \item DrowsinessDetector.update() computes EAR, MAR, head pose, blink rate, escalation level, and returns the result dictionary.
+    \item If DROWSY and escalation $\geq$ 2: HardwareInterface.send\_alert() writes activation signal to Arduino Mega 2560. play\_alarm() starts audio loop.
+    \item If DROWSY and escalation $\geq$ 3: NbIotAlert.send() transmits the alert via the SIM7020E NB-IoT module as the primary channel. TelegramAlert.send() transmits a secondary HTTP POST request to the Telegram Bot API as a contingency when NB-IoT signal is unavailable.
+    \item If NORMAL: send\_alert() and stop\_alarm() deactivate all alarms. NbIotAlert and TelegramAlert reset to allow the next event to trigger a new notification.
+    \item Logger.log() writes the frame row to CSV and appends to in-memory records.
+    \item GUI.render() draws the complete HUD overlay and displays the frame. Keyboard input handled.
+\end{enumerate}
+
+\clearpage
+\section{MVP Development}
+\label{sec:mvp}
+
+\subsection{MVP Definition}
+
+The MVP was defined during Sprint 1 as the smallest set of features that demonstrates the core value of the system: a Python script that opens the camera, detects the driver's face, computes EAR, and plays an audio alarm when drowsiness is detected. No calibration, no yawn detection, no hardware, no logging, no PDF report. Just the one thing that proves the concept works. By the end of Sprint 2, this MVP was running. Every subsequent sprint added real, tested features on top of it.
+
+\subsection{Implemented Features}
+\begin{table}[H]
+\centering
+\caption{Feature Implementation Timeline}
+\label{tab:features}
+\begin{tabular}{|p{7.5cm}|l|l|}
+\hline
+\textbf{Feature} & \textbf{Sprint} & \textbf{Status} \\
+\hline
+Real-time video capture & 1 & Implemented \\
+MediaPipe face detection & 2 & Implemented \\
+EAR computation and drowsiness detection & 2 & Implemented \\
+Visual alert overlay and audio alarm & 3 & Implemented \\
+Personal calibration phase & 3 & Implemented \\
+MAR yawn detection & 3 & Implemented \\
+Head pose estimation & 3 & Implemented \\
+Night mode with CLAHE enhancement & 3 & Implemented \\
+Three-level alert escalation & 3 & Implemented \\
+Live EAR graph in display window & 3 & Implemented \\
+Arduino Mega 2560 serial communication and buzzer & 4 & Implemented \\
+SIM7020E NB-IoT primary alert at level 3 & 4 & Implemented \\
+Telegram Bot API secondary alert at level 3 & 4 & Implemented \\
+CSV logging of per-frame data & 4 & Implemented \\
+PDF session report generation & 5 & Implemented \\
+Tkinter GUI Start/Stop buttons & 6 & Future Work \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{System Interfaces}
+
+The system presents a single OpenCV window displaying the live camera feed with a full HUD overlay. The HUD panel in the bottom-left shows real-time values for confidence level, EAR, MAR, blinks per minute, yawn status, head pitch, head roll, frame counter, and current alert level. The bottom-right shows detection status, alarm status, hardware connection status, and night mode status. A live EAR graph in the bottom-right corner plots the last 300 frames with a red threshold line.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{Figures/system_hud_normal.jpg}
+\caption{System HUD --- normal monitoring state with live EAR graph, landmark overlay, and status panel}
+\label{fig:system_hud_normal}
+\end{figure}
+
+\subsection{System Demonstration}
+
+Four scenarios were demonstrated at sprint reviews. Scenario 1: Driver looks at camera with eyes open, EAR stable above threshold, state NORMAL, no alert. Scenario 2: Driver closes eyes for 2 seconds, Level 2 banner appears, audio alarm plays, Arduino Mega 2560 buzzer activates. Scenario 3: Eyes remain closed for 5 seconds, critical banner displayed, SIM7020E NB-IoT alert transmitted as primary channel, Telegram Bot API notification sent as secondary contingency channel. Scenario 4: Driver opens eyes, alarm stops immediately, counter resets to zero, state returns to NORMAL.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{Figures/system_hud_alert.jpg}
+\caption{System HUD --- drowsiness alert active, Level 2 escalation banner displayed with alarm indicators}
+\label{fig:system_hud_alert}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\textwidth]{Figures/system_telegram_alert.jpg}
+\caption{Telegram Bot API notification received on mobile device at escalation level 3}
+\label{fig:system_telegram}
+\end{figure}
+
+\clearpage
+\section{Testing and Evaluation}
+\label{sec:testing}
+
+\subsection{Testing Strategy}
+
+Testing followed a multi-level approach. Unit testing verified individual functions in isolation, particularly EAR and MAR calculations using known coordinate values. Integration testing confirmed the detection pipeline modules worked correctly together. System testing evaluated the full system under real-world-like conditions with a human subject. Functional testing validated each of the 17 functional requirements. Performance testing measured FPS, accuracy, false positive rate, and alarm latency against NFR targets. All tests were conducted under a defined baseline: indoor lighting approximately 500 lux, Konftel Cam10 Business Webcam at 640$\times$480, camera positioned 30cm from the subject's face.
+
+\subsection{Test Scenarios}
+\begin{table}[H]
+\centering
+\caption{Test Results}
+\label{tab:tests}
+\begin{tabular}{|l|p{4.5cm}|l|l|l|}
+\hline
+\textbf{ID} & \textbf{Description} & \textbf{Expected} & \textbf{Actual} & \textbf{Result} \\
+\hline
+T-01 & EAR computation accuracy & EAR $\approx$ 0.305 & EAR = 0.302 & PASS \\
+T-02 & Eyes open 60s, no alert & No alarm & No alarm & PASS \\
+T-03 & Eyes closed 2s, latency & $\leq$ 1.5s & 1.3s & PASS \\
+T-04 & Eyes reopen, alarm stops & Alarm stops & Alarm stopped & PASS \\
+T-05 & No face in frame & No crash & Continues & PASS \\
+T-06 & Yawn detection via MAR & Yawn detected & Detected at 0.67s & PASS \\
+T-07 & Head drooping detection & Warning shown & Warning displayed & PASS \\
+T-08 & Low-light with night mode & Detection maintained & Reduced accuracy & PARTIAL \\
+T-09 & Glasses worn & Normal detection & Minor EAR change & PASS \\
+T-10 & Frame rate $\geq$ 15 FPS & FPS $\geq$ 15 & 18.2 FPS avg & PASS \\
+T-11 & Arduino Mega 2560 buzzer at level 2 & Buzzer ON & Buzzer activated & PASS \\
+T-12 & NB-IoT alert at level 3 (SIM7020E) & Signal dependent & Signal attenuation in concrete & PARTIAL \\
+T-13b & Telegram backup alert at level 3 & Message delivered & Message confirmed & PASS \\
+T-14 & PDF report on quit & PDF saved & PDF generated & PASS \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Test Results}
+\begin{table}[H]
+\centering
+\caption{Performance Metrics vs NFR Targets}
+\label{tab:metrics}
+\begin{tabular}{|p{6cm}|l|l|l|}
+\hline
+\textbf{Metric} & \textbf{Target} & \textbf{Measured} & \textbf{Status} \\
+\hline
+Detection accuracy (controlled) & $\geq$ 85\% & 91.7\% & PASS \\
+False positive rate & $\leq$ 10\% & 6.3\% & PASS \\
+Average alarm latency & $\leq$ 1.5s & 1.3s & PASS \\
+Frame rate & $\geq$ 15 FPS & 18.2 FPS & PASS \\
+Detection accuracy (low light) & $\geq$ 85\% & 71.4\% & FAIL \\
+Detection accuracy (extreme angle) & $\geq$ 85\% & 74.2\% & FAIL \\
+\hline
+\end{tabular}
+\end{table}
+
+All 17 functional requirements were implemented and verified. The two partial results in low-light and extreme head angle conditions are acknowledged as known limitations of the camera-based approach and addressed in future work.

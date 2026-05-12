@@ -1,0 +1,73 @@
+\usepackage{blindtext}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{rotating}
+\usepackage{hyperref}
+\usepackage{color}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{enumitem,amssymb}
+\usepackage{times}
+\usepackage{tikz} 
+\usepackage[space]{grffile}
+\usepackage{array} 
+\usepackage{pifont} 
+\usepackage{changepage} 
+\usepackage{commath}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{morefloats}
+\usepackage[dvi]{totpages}
+\usepackage[tbtags]{mathtools}
+\usepackage[square, sort&compress,comma,numbers]{natbib}
+\usepackage{ragged2e}
+\usepackage[none]{hyphenat}
+\usepackage{xr}
+\usepackage{afterpage}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{color}
+\usepackage{fancyhdr}
+
+
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.95}
+\renewcommand{\floatpagefraction}{0.35}
+
+
+\graphicspath{{./Figures/}} 
+\newlist{todolist}{itemize}{2}
+\setlist[todolist]{label=$\square$}
+\hypersetup{urlcolor=black, colorlinks=true} 
+\newcommand{\ie}{\textit{i}.\textit{e}. }
+\newcommand{\xmark}{\ding{55}}
+\usetikzlibrary{spy,calc,shapes,positioning}
+\newcolumntype{L}[1]{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{C}[1]{>{\centering\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+
+
+\newcommand{\plotPGFfile}{true} % Render PGF data files if true; otherwise skip data plotting and keep only the figure frame.
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+\lstset{frame=tb,
+	language=Java, %Programming language used in the implementation (see sample usage in chapter4.tex).
+	aboveskip=3mm,
+	belowskip=3mm,
+	showstringspaces=false,
+	columns=flexible,
+	basicstyle={\small\ttfamily},
+	numbers=none,
+	numberstyle=\tiny\color{gray},
+	keywordstyle=\color{blue},
+	commentstyle=\color{dkgreen},
+	stringstyle=\color{mauve},
+	breaklines=true,
+	breakatwhitespace=true,
+	tabsize=3
+}

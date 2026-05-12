@@ -1,0 +1,62 @@
+\clearpage
+\section{Introduction}
+\label{sec:introduction}
+
+\subsection{Problem Statement}
+Every year, thousands of people lose their lives on roads not because of mechanical failure or bad weather, but because the person behind the wheel fell asleep. Driver drowsiness is one of the most dangerous and underestimated threats in road safety today. It strikes hardest during long highway drives, late-night journeys, and monotonous stretches of road where there is nothing to keep the mind engaged. And unlike alcohol or distraction, fatigue is invisible. There is no test for it, no warning light, no moment where the driver consciously decides to stop paying attention.
+
+The consequences are severe. According to the National Highway Traffic Safety Administration (NHTSA), drowsy driving is responsible for approximately 72,000 crashes, 44,000 injuries, and 800 deaths annually in the United States alone \cite{nhtsa_drowsy}. The AAA Foundation for Traffic Safety estimates that drowsy driving causes approximately 21\% of all fatal crashes, representing a far larger share of road fatalities than official police reports suggest \cite{aaa2016}. In Europe, the European Commission reports that fatigue may be a contributing factor in up to 20\% of all road accidents, with certain country-level studies placing this figure even higher on motorways and at night \cite{europe_drowsy}. The World Health Organization estimates that road traffic injuries are among the leading causes of death globally, with driver impairment from fatigue contributing significantly to this toll \cite{who_road}. In Turkey specifically, the Turkish Statistical Institute (TÜİK) reports that driver error — including fatigue and inattention — is cited in the majority of fatal traffic accidents annually \cite{tuik_traffic}.
+
+Reaction time slows, peripheral awareness narrows, and in the worst cases the driver experiences microsleep, brief blackouts lasting only a few seconds but more than enough to cause a catastrophic accident at highway speed. What makes drowsiness uniquely dangerous is that drivers consistently underestimate their own level of impairment. Research by Horne and Reyner (1995) showed that drivers often believe they are driving safely moments before falling asleep \cite{horne1995}.
+
+Current solutions fall short. Road signs and rest stop reminders assume the driver is already aware of their own fatigue. Wearable sensors and physiological monitors are intrusive and impractical for everyday use. High-end vehicle systems that track steering patterns or eye movement exist, but they are locked behind expensive proprietary hardware found only in premium cars, out of reach for the vast majority of drivers worldwide.
+
+This project was built around a simple but important idea: what if a standard camera, open-source software, and affordable embedded hardware could do what those expensive systems do, reliably, in real time, and at a fraction of the cost? The Driver Drowsiness Detection System uses facial landmark analysis, the Eye Aspect Ratio method, yawn detection, blink rate monitoring, and head pose estimation to monitor the driver continuously. The moment sustained fatigue is confirmed, the system responds through a graduated alert cascade that includes a visual warning, an audio alarm, a physical Arduino Mega 2560-driven buzzer, and a Telegram notification sent via the Telegram Bot API over WiFi.
+
+\subsection{Project Objectives}
+Building a system that can tell when a driver is falling asleep, and wake them up before they do, is not a single problem. It is a chain of smaller ones, each depending on the one before it. This project was designed with that chain in mind.
+
+The primary objective is to design and implement a real-time driver drowsiness detection system using computer vision techniques, with the goal of reducing fatigue-related road accidents by alerting drivers before a dangerous situation develops. The specific objectives of the project are as follows:
+
+\begin{itemize}
+    \item To develop a real-time video processing pipeline using a camera for continuous and uninterrupted driver monitoring.
+    \item To detect and track 468 facial landmarks using Google MediaPipe FaceMesh.
+    \item To compute the Eye Aspect Ratio (EAR) for both eyes in order to accurately determine eye closure patterns.
+    \item To identify drowsiness based on sustained eye closure across a defined number of consecutive frames.
+    \item To implement yawn detection using the Mouth Aspect Ratio (MAR) as a secondary fatigue indicator.
+    \item To detect head drooping using geometric head pose estimation as a tertiary fatigue signal.
+    \item To implement a personal calibration phase that adapts the detection threshold to each individual driver.
+    \item To implement a three-level escalating alert system: visual warning, audio and hardware alarm, and critical Telegram notification.
+    \item To integrate physical hardware components including a Raspberry Pi 4 Model B, Arduino Mega 2560, Konftel Cam10 Business Webcam, active buzzer module, and Telegram Bot API into a deployable embedded prototype.
+    \item To evaluate system performance using measurable metrics including detection accuracy, false positive rate, and response latency.
+    \item To build a scalable and modular architecture that can be extended with additional detection features in the future.
+\end{itemize}
+
+\subsection{Project Scope}
+Not every problem can be solved in a single semester. Good engineering is as much about knowing what to leave out as it is about knowing what to build. This section defines exactly where the boundaries of this project lie, what the system does, and what it deliberately does not do.
+
+The following functionalities are within scope:
+\begin{itemize}
+    \item Real-time video capture from a Konftel Cam10 Business Webcam connected via USB.
+    \item Face detection and 468-point facial landmark prediction using Google MediaPipe FaceMesh.
+    \item Eye Aspect Ratio (EAR) calculation and threshold-based drowsiness classification.
+    \item Mouth Aspect Ratio (MAR) computation for yawn detection.
+    \item Head pose estimation using six facial reference points for head droop detection.
+    \item A 10-second personal calibration phase at system startup to set driver-specific thresholds.
+    \item Three-level escalating alert system: visual overlay, audio alarm with physical buzzer via Arduino Mega 2560, and Telegram notification via the Telegram Bot API.
+    \item Night mode with automatic CLAHE-based low-light enhancement.
+    \item Live EAR graph displayed in the detection window.
+    \item CSV logging of all per-frame detection data.
+    \item Automatic PDF session report generation on system exit.
+\end{itemize}
+
+The following are explicitly outside the scope of this project:
+\begin{itemize}
+    \item Machine learning model training from scratch on drowsiness datasets.
+    \item Mobile application development or cloud-based monitoring.
+    \item Direct integration with vehicle hardware systems such as OBD-II or CAN bus.
+    \item Multi-driver tracking or identification.
+\end{itemize}
+
+\subsection{Report Organization}
+This report is structured to take the reader from the problem all the way through to the solution and everything in between. Section 2 introduces the domain, the technologies used, and the core technical concepts that make the system work. Section 3 reviews existing commercial solutions and academic research. Section 4 describes the Scrum agile methodology and its application across the project sprints. Section 5 presents a full requirements analysis including stakeholders, functional requirements, non-functional requirements, and system specifications. Section 6 covers system modeling through UML diagrams. Section 7 describes the architectural design. Section 8 details the implementation. Section 9 presents the MVP and features delivered at each stage. Section 10 covers testing strategy, test scenarios, and results. Section 11 discusses the overall findings. Section 12 concludes the report and outlines future work.

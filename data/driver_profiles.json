@@ -1,0 +1,21 @@
+{
+  "001": {
+    "name": "cherifna",
+    "sessions": 2,
+    "ear_baselines": [
+      0.2728,
+      0.2111
+    ],
+    "avg_ear_baseline": 0.2419,
+    "ear_threshold": 0.15,
+    "last_seen": "2026-05-01"
+  },
+  "002": {
+    "name": "medu",
+    "sessions": 0,
+    "ear_baselines": [],
+    "avg_ear_baseline": null,
+    "ear_threshold": null,
+    "last_seen": "2026-05-01"
+  }
+}

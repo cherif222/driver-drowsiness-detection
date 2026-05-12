@@ -1,0 +1,95 @@
+# ============================================================
+# Drowsiness Detection System — Docker Compose
+# ============================================================
+#
+# PLATFORM NOTES:
+#   Linux  → Full support: webcam, audio, X11 display all work.
+#   macOS  → LIMITED: Docker Desktop for Mac cannot pass USB
+#             webcam devices into containers. See DOCKER_README.md
+#             for the recommended workaround (native run or Linux VM).
+#
+# USAGE (Linux):
+#   xhost +local:docker          # allow container to use your display
+#   docker compose up
+#
+# USAGE (macOS with XQuartz — display only, no webcam):
+#   See DOCKER_README.md
+# ============================================================
+
+services:
+  drowsiness-detector:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: drowsiness-detection:latest
+    container_name: drowsiness-detector
+
+    # ── Display (X11 forwarding) ───────────────────────────
+    # The DISPLAY variable tells OpenCV/Pygame where to render.
+    # On Linux this is typically :0 or :1.
+    # On macOS with XQuartz, set DISPLAY=host.docker.internal:0
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - SDL_AUDIODRIVER=${SDL_AUDIODRIVER:-alsa}
+      - SDL_VIDEODRIVER=x11
+      # Uncomment to disable Pygame audio entirely (useful for testing):
+      # - SDL_AUDIODRIVER=dummy
+      # Uncomment to override camera index (default 0):
+      # - CAMERA_INDEX=0
+
+    # ── Volumes ────────────────────────────────────────────
+    volumes:
+      # X11 socket — required for GUI window on Linux
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+
+      # Persist CSV logs and PDF reports to host machine
+      - ./data:/app/data
+
+      # PulseAudio socket for audio on Linux desktops
+      # Comment out if using ALSA directly or on macOS
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/pulse/native:/run/user/1000/pulse/native
+
+    # ── Devices ────────────────────────────────────────────
+    # On Linux, pass the webcam device(s) into the container.
+    # Common paths: /dev/video0, /dev/video1, /dev/video2
+    # To find your webcam: ls /dev/video*
+    #
+    # On macOS: Docker Desktop CANNOT pass USB devices — these
+    # lines will be silently ignored or cause errors. Comment out
+    # on macOS and use native Python instead (see DOCKER_README.md).
+    devices:
+      - /dev/video0:/dev/video0     # Primary webcam (Linux only)
+      # - /dev/video1:/dev/video1   # Uncomment if using a second camera
+      # - /dev/video2:/dev/video2   # Uncomment for USB camera index 2
+      # - /dev/snd:/dev/snd         # ALSA sound device passthrough
+
+    # ── Permissions / Security ────────────────────────────
+    # privileged: true  — only use if device passthrough still fails
+    # group_add lets the container user access video/audio groups
+    group_add:
+      - video
+      - audio
+
+    # ── Resource limits (optional) ────────────────────────
+    # MediaPipe + OpenCV can be CPU-intensive; adjust as needed
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: "1g"
+
+    # ── Restart policy ────────────────────────────────────
+    restart: "no"    # Don't auto-restart; crashes should surface errors
+
+    # ── Interactive / TTY (for keyboard quit with 'q') ────
+    stdin_open: true
+    tty: true
+
+# ============================================================
+# Named volume alternative (if you prefer Docker-managed data):
+# Uncomment below and change the bind mount above to:
+#   - drowsiness_data:/app/data
+# ============================================================
+# volumes:
+#   drowsiness_data:

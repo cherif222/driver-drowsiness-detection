@@ -1,0 +1,53 @@
+\clearpage
+\section{Related Work}
+\label{sec:relatedwork}
+
+\subsection{Existing Systems}
+The problem of driver drowsiness is not new, and the industry has known about it long enough to produce several solutions. The question is not whether solutions exist, it is whether they are accessible.
+
+Many modern premium vehicles include built-in driver monitoring systems that use cameras and sensors to track eye movements, head position, and steering behavior. Mercedes-Benz ATTENTION ASSIST monitors steering wheel input patterns over time. Bosch's Driver Drowsiness Detection analyzes lane keeping behavior and driving rhythm. Nissan combines face monitoring with driving behavior scoring. These are serious, well-engineered systems, and they are locked inside vehicles that most people in the world cannot afford.
+
+Other approaches go further in accuracy but further still in inaccessibility. Optalert uses infrared goggles to measure eyelid movement with clinical-grade precision, but the device is intrusive, expensive, and completely impractical for everyday driving. Wearable EEG monitors and heart rate sensors exist in research settings but have never made the transition to real-world deployment at scale.
+
+Mobile applications and lower-cost software tools have attempted to fill the gap, but they consistently struggle with the same problems: low accuracy, dependency on specific hardware configurations, and insufficient real-time performance to be genuinely useful in a moving vehicle. The pattern across all of these is clear: the more accurate and reliable the system, the more expensive and inaccessible it tends to be. There is a gap, and that gap is exactly where this project sits.
+
+\subsection{Academic Studies}
+While the industry has moved slowly, academic research has moved fast. The field of vision-based drowsiness detection has produced a body of work that is both deep and directly applicable, and this project draws on several of its most important contributions.
+
+Soukupova and Cech (2016) introduced the Eye Aspect Ratio as a real-time blink detection metric using facial landmarks. Their work demonstrated that a single geometric ratio could reliably distinguish open eyes from closed eyes with minimal computational cost. That insight is the algorithmic core of this system.
+
+Kazemi and Sullivan (2014) developed the One Millisecond Face Alignment method using an Ensemble of Regression Trees, forming the basis of landmark-based face analysis systems and directly informing the approach taken in this project.
+
+Viola and Jones (2001) introduced the Haar cascade face detector, which made real-time face detection computationally feasible for the first time and laid the groundwork for all subsequent real-time face detection work.
+
+Daza et al. (2014) developed the NTHU-DDD benchmark dataset and evaluation protocol for drowsiness detection systems, establishing measurable and reproducible standards for accuracy and false positive rates.
+
+Weng et al. (2017) showed that combining EAR with Mouth Aspect Ratio for yawn detection significantly improves overall drowsiness classification accuracy, directly motivating the addition of MAR-based yawn detection in this system.
+
+Lugaresi et al. (2019) introduced the MediaPipe framework, enabling real-time 468-point facial landmark detection on embedded hardware. The adoption of MediaPipe FaceMesh in this project over the older dlib 68-point model is a direct application of this contribution.
+
+\subsection{Comparative Analysis}
+Knowing what exists is useful. Knowing how this system measures up against it is more useful. The table below places the proposed solution alongside the most relevant alternatives across five dimensions that matter most for real-world deployment:
+
+\begin{table}[H]
+\centering
+\caption{Comparative Analysis of Drowsiness Detection Systems}
+\label{tab:comparison}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|c|c|c|c|}
+\hline
+\textbf{System} & \textbf{Approach} & \textbf{Non-intrusive} & \textbf{Low Cost} & \textbf{Real-time} & \textbf{Open Source} \\
+\hline
+This Project & EAR + MAR + Head Pose + NB-IoT + Telegram & Yes & Yes & Yes & Yes \\
+Mercedes ASSIST & Steering pattern analysis & Yes & No & Yes & No \\
+Bosch DDS & Lane keeping analysis & Yes & No & Yes & No \\
+Optalert & Infrared goggles & No & No & Yes & No \\
+Soukupova (2016) & EAR only & Yes & Yes & Yes & Yes \\
+Weng (2017) & EAR + MAR & Yes & Yes & Yes & Partial \\
+Tata Elxsi DMS & Camera + gaze tracking & Yes & No & Yes & No \\
+\hline
+\end{tabular}%
+}
+\end{table}
+
+The proposed system is the only option in this comparison that is simultaneously non-intrusive, low-cost, real-time, open-source, and includes both a hardware alarm and a dual-layer remote notification system (SIM7020E NB-IoT primary channel and Telegram Bot API secondary contingency channel). The trade-offs are real and worth stating honestly: the face detection model loses reliability in very low-light conditions and at extreme head angles, and the NB-IoT module is subject to signal attenuation inside concrete buildings. These are known limitations documented in the testing section and addressed in future work.
